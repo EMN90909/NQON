@@ -1,0 +1,383 @@
+// SPDX-License-Identifier: Apache-2.0
+module noqeri.std.nqon
+
+// NQON document parser. Adapted from EMN90909/NQONL's Apache-2.0 native core.
+// Status: -1 syntax, -2 output capacity, -3 resource limit, -4 duplicate key.
+function nq_ws(c: u8): bool { return c==(32 as u8)||(c>=(9 as u8)&&c<=(13 as u8)) }
+function nq_unicode_ws(v: u32): bool {
+ return v==160 as u32||v==5760 as u32||(v>=8192 as u32&&v<=8202 as u32)||v==8232 as u32||v==8233 as u32||v==8239 as u32||v==8287 as u32||v==12288 as u32||v==65279 as u32
+}
+function nq_comment(d: []u8,i: usize): bool {
+ return i<len(d)&&len(d)-i>=2 as usize&&d[i]==47 as u8&&(d[i+1 as usize]==47 as u8||d[i+1 as usize]==42 as u8)
+}
+function nq_skip(d: []u8,p: usize): usize {
+ let i: usize=p
+ let v: u32=0 as u32
+ while i<len(d) {
+  if nq_ws(d[i]) { i=i+1 as usize continue }
+  if nq_comment(d,i) {
+   let line: bool=d[i+1 as usize]==47 as u8
+   i=i+2 as usize
+   if line {
+    while i<len(d)&&d[i]!=10 as u8 { i=i+1 as usize }
+   } else {
+    let closed: bool=false
+    while i<len(d) {
+     if len(d)-i>=2 as usize&&d[i]==42 as u8&&d[i+1 as usize]==47 as u8 { i=i+2 as usize closed=true break }
+     i=i+1 as usize
+    }
+    if !closed { return len(d)+1 as usize }
+   }
+   continue
+  }
+  if d[i]>=128 as u8 {
+   let e: isize=nq_scalar(d,i,false,&v)
+   if e<0 as isize { return len(d)+1 as usize }
+   if nq_unicode_ws(v) { i=e as usize continue }
+  }
+  break
+ }
+ return i
+}
+function nq_letter(c: u8): bool { return (c>=(65 as u8)&&c<=(90 as u8))||(c>=(97 as u8)&&c<=(122 as u8))||c==(95 as u8) }
+function nq_digit(c: u8): bool { return c>=(48 as u8)&&c<=(57 as u8) }
+function nq_keychar(c: u8): bool { return nq_letter(c)||nq_digit(c)||c==(45 as u8) }
+function nq_hex(c: u8): int {
+ if nq_digit(c) { return c as int-48 }
+ if c>=(65 as u8)&&c<=(70 as u8) { return c as int-55 }
+ if c>=(97 as u8)&&c<=(102 as u8) { return c as int-87 }
+ return -1
+}
+function nq_hex4(d: []u8,p: usize): int {
+ if p>len(d)||len(d)-p<(4 as usize) { return -1 }
+ let v: int=0
+ let i: usize=p
+ while i<p+(4 as usize) {
+  let h: int=nq_hex(d[i])
+  if h<0 { return -1 }
+  v=v*16+h
+  i=i+(1 as usize)
+ }
+ return v
+}
+// Decode one scalar, including JSON escapes. Return byte position after it.
+function nq_scalar(d: []u8,p: usize,esc: bool,out: *u32): isize {
+ unsafe {
+ if p>=len(d) { return -1 as isize }
+ let c: u8=d[p]
+ if esc && c==(92 as u8) {
+  if len(d)-p<(2 as usize) { return -1 as isize }
+  let e: u8=d[p+(1 as usize)]
+  if e==(117 as u8) {
+   let h: int=nq_hex4(d,p+(2 as usize))
+   if h<0 { return -1 as isize }
+   if h>=55296&&h<=56319 {
+    if len(d)-p<(12 as usize)||d[p+(6 as usize)]!=(92 as u8)||d[p+(7 as usize)]!=(117 as u8) { return -1 as isize }
+    let l: int=nq_hex4(d,p+(8 as usize))
+    if l<56320||l>57343 { return -1 as isize }
+    out[(0 as usize)]=(65536+(h-55296)*1024+l-56320) as u32
+    return (p+(12 as usize)) as isize
+   }
+   if h>=56320&&h<=57343 { return -1 as isize }
+   out[(0 as usize)]=h as u32
+   return (p+(6 as usize)) as isize
+  }
+  let v: int=e as int
+  if e==(98 as u8) { v=8 }
+  else if e==(102 as u8) { v=12 }
+  else if e==(110 as u8) { v=10 }
+  else if e==(114 as u8) { v=13 }
+  else if e==(116 as u8) { v=9 }
+  else if e!=(34 as u8)&&e!=(47 as u8)&&e!=(92 as u8) { return -1 as isize }
+  out[(0 as usize)]=v as u32
+  return (p+(2 as usize)) as isize
+ }
+ if c<(128 as u8) { out[(0 as usize)]=c as u32 return (p+(1 as usize)) as isize }
+ let n: usize=(0 as usize)
+ let v: u32=0 as u32
+ if c>=(194 as u8)&&c<=(223 as u8) { n=(2 as usize) v=(c-(192 as u8)) as u32 }
+ else if c>=(224 as u8)&&c<=(239 as u8) { n=(3 as usize) v=(c-(224 as u8)) as u32 }
+ else if c>=(240 as u8)&&c<=(244 as u8) { n=(4 as usize) v=(c-(240 as u8)) as u32 }
+ else { return -1 as isize }
+ if n>len(d)-p { return -1 as isize }
+ let j: usize=(1 as usize)
+ while j<n {
+  let b: u8=d[p+j]
+  if b<(128 as u8)||b>(191 as u8) { return -1 as isize }
+  v=v*64 as u32+(b-(128 as u8)) as u32
+  j=j+(1 as usize)
+ }
+ if (n==(3 as usize)&&v<2048 as u32)||(n==(4 as usize)&&v<65536 as u32)||(v>=55296 as u32&&v<=57343 as u32)||v>1114111 as u32 { return -1 as isize }
+ out[(0 as usize)]=v
+ return (p+n) as isize
+ }
+}
+function nq_quoted(d: []u8,p: usize): isize {
+ let i: usize=p+(1 as usize)
+ let v: u32=0 as u32
+ while i<len(d) {
+  if d[i]==(34 as u8) { return (i+(1 as usize)) as isize }
+  if d[i]<(32 as u8) { return -1 as isize }
+  if d[i]<(128 as u8)&&d[i]!=(92 as u8) { i=i+(1 as usize) continue }
+  let e: isize=nq_scalar(d,i,true,&v)
+  if e<0 as isize { return e }
+  i=e as usize
+ }
+ return -1 as isize
+}
+function nq_equal(d: []u8,a: usize,b: usize,c: usize,e: usize): bool {
+ let x: usize=a
+ let y: usize=c
+ let xe: usize=b
+ let ye: usize=e
+ let q: bool=d[a]==(34 as u8)
+ let r: bool=d[c]==(34 as u8)
+ if q { x=x+(1 as usize) xe=xe-(1 as usize) }
+ if r { y=y+(1 as usize) ye=ye-(1 as usize) }
+ let v: u32=0 as u32
+ let w: u32=0 as u32
+ while x<xe&&y<ye {
+  let nx: isize=nq_scalar(d,x,q,&v)
+  let ny: isize=nq_scalar(d,y,r,&w)
+  if nx<0 as isize||ny<0 as isize||v!=w { return false }
+  x=nx as usize
+  y=ny as usize
+ }
+ return x==xe&&y==ye
+}
+function nq_number(d: []u8,p: usize,e: usize): bool {
+ let i: usize=p
+ if i<e&&d[i]==(45 as u8) { i=i+(1 as usize) }
+ if i>=e||!nq_digit(d[i]) { return false }
+ if d[i]==(48 as u8) { i=i+(1 as usize) }
+ else { while i<e&&nq_digit(d[i]) { i=i+(1 as usize) } }
+ if i<e&&d[i]==(46 as u8) {
+  i=i+(1 as usize)
+  if i>=e||!nq_digit(d[i]) { return false }
+  while i<e&&nq_digit(d[i]) { i=i+(1 as usize) }
+ }
+ if i<e&&(d[i]==(69 as u8)||d[i]==(101 as u8)) {
+  i=i+(1 as usize)
+  if i<e&&(d[i]==(43 as u8)||d[i]==(45 as u8)) { i=i+(1 as usize) }
+  if i>=e||!nq_digit(d[i]) { return false }
+  while i<e&&nq_digit(d[i]) { i=i+(1 as usize) }
+ }
+ return i==e
+}
+// Reject binary64 overflow at the exact midpoint between max finite and infinity.
+// Number spelling is otherwise preserved; no host conversion or rounding.
+function nq_finite(d: []u8,p: usize,e: usize): bool {
+ let i: usize=p
+ if d[i]==45 as u8 { i=i+1 as usize }
+ let digits: int=0
+ let whole: int=0
+ let first: int=-1
+ let dot: bool=false
+ let start: usize=i
+ while i<e&&d[i]!=69 as u8&&d[i]!=101 as u8 {
+  if d[i]==46 as u8 { dot=true }
+  else {
+   if !dot { whole=whole+1 }
+   if first<0&&d[i]!=48 as u8 { first=digits }
+   digits=digits+1
+  }
+  i=i+1 as usize
+ }
+ let stop: usize=i
+ if first<0 { return true }
+ let exponent: int=0
+ let negative: bool=false
+ if i<e {
+  i=i+1 as usize
+  if d[i]==45 as u8||d[i]==43 as u8 { negative=d[i]==45 as u8 i=i+1 as usize }
+  while i<e {
+   if exponent<2000000 { exponent=exponent*10+(d[i] as int-48) }
+   i=i+1 as usize
+  }
+ }
+ if negative { exponent=0-exponent }
+ let order: int=whole-first-1+exponent
+ if order<308 { return true }
+ if order>308 { return false }
+ let boundary: [u8; 309]=[49 as u8,55 as u8,57 as u8,55 as u8,54 as u8,57 as u8,51 as u8,49 as u8,51 as u8,52 as u8,56 as u8,54 as u8,50 as u8,51 as u8,49 as u8,53 as u8,56 as u8,48 as u8,55 as u8,57 as u8,51 as u8,55 as u8,50 as u8,56 as u8,57 as u8,55 as u8,49 as u8,52 as u8,48 as u8,53 as u8,51 as u8,48 as u8,51 as u8,52 as u8,49 as u8,53 as u8,48 as u8,55 as u8,57 as u8,57 as u8,51 as u8,52 as u8,49 as u8,51 as u8,50 as u8,55 as u8,49 as u8,48 as u8,48 as u8,51 as u8,55 as u8,56 as u8,50 as u8,54 as u8,57 as u8,51 as u8,54 as u8,49 as u8,55 as u8,51 as u8,55 as u8,55 as u8,56 as u8,57 as u8,56 as u8,48 as u8,52 as u8,52 as u8,52 as u8,57 as u8,54 as u8,56 as u8,50 as u8,57 as u8,50 as u8,55 as u8,54 as u8,52 as u8,55 as u8,53 as u8,48 as u8,57 as u8,52 as u8,54 as u8,54 as u8,52 as u8,57 as u8,48 as u8,49 as u8,55 as u8,57 as u8,55 as u8,55 as u8,53 as u8,56 as u8,55 as u8,50 as u8,48 as u8,55 as u8,48 as u8,57 as u8,54 as u8,51 as u8,51 as u8,48 as u8,50 as u8,56 as u8,54 as u8,52 as u8,49 as u8,54 as u8,54 as u8,57 as u8,50 as u8,56 as u8,56 as u8,55 as u8,57 as u8,49 as u8,48 as u8,57 as u8,52 as u8,54 as u8,53 as u8,53 as u8,53 as u8,53 as u8,52 as u8,55 as u8,56 as u8,53 as u8,49 as u8,57 as u8,52 as u8,48 as u8,52 as u8,48 as u8,50 as u8,54 as u8,51 as u8,48 as u8,54 as u8,53 as u8,55 as u8,52 as u8,56 as u8,56 as u8,54 as u8,55 as u8,49 as u8,53 as u8,48 as u8,53 as u8,56 as u8,50 as u8,48 as u8,54 as u8,56 as u8,49 as u8,57 as u8,48 as u8,56 as u8,57 as u8,48 as u8,50 as u8,48 as u8,48 as u8,48 as u8,55 as u8,48 as u8,56 as u8,51 as u8,56 as u8,51 as u8,54 as u8,55 as u8,54 as u8,50 as u8,55 as u8,51 as u8,56 as u8,53 as u8,52 as u8,56 as u8,52 as u8,53 as u8,56 as u8,49 as u8,55 as u8,55 as u8,49 as u8,49 as u8,53 as u8,51 as u8,49 as u8,55 as u8,54 as u8,52 as u8,52 as u8,55 as u8,53 as u8,55 as u8,51 as u8,48 as u8,50 as u8,55 as u8,48 as u8,48 as u8,54 as u8,57 as u8,56 as u8,53 as u8,53 as u8,53 as u8,55 as u8,49 as u8,51 as u8,54 as u8,54 as u8,57 as u8,53 as u8,57 as u8,54 as u8,50 as u8,50 as u8,56 as u8,52 as u8,50 as u8,57 as u8,49 as u8,52 as u8,56 as u8,49 as u8,57 as u8,56 as u8,54 as u8,48 as u8,56 as u8,51 as u8,52 as u8,57 as u8,51 as u8,54 as u8,52 as u8,55 as u8,53 as u8,50 as u8,57 as u8,50 as u8,55 as u8,49 as u8,57 as u8,48 as u8,55 as u8,52 as u8,49 as u8,54 as u8,56 as u8,52 as u8,52 as u8,52 as u8,51 as u8,54 as u8,53 as u8,53 as u8,49 as u8,48 as u8,55 as u8,48 as u8,52 as u8,51 as u8,52 as u8,50 as u8,55 as u8,49 as u8,49 as u8,53 as u8,53 as u8,57 as u8,54 as u8,57 as u8,57 as u8,53 as u8,48 as u8,56 as u8,48 as u8,57 as u8,51 as u8,48 as u8,52 as u8,50 as u8,56 as u8,56 as u8,48 as u8,49 as u8,55 as u8,55 as u8,57 as u8,48 as u8,52 as u8,49 as u8,55 as u8,52 as u8,52 as u8,57 as u8,55 as u8,55 as u8,57 as u8,50 as u8]
+ i=start
+ let skipped: int=0
+ let j: usize=0 as usize
+ while j<len(boundary) {
+  let c: u8=48 as u8
+  while i<stop {
+   let b: u8=d[i]
+   i=i+1 as usize
+   if b!=46 as u8 {
+    if skipped>=first { c=b break }
+    skipped=skipped+1
+   }
+  }
+  if c<boundary[j] { return true }
+  if c>boundary[j] { return false }
+  j=j+1 as usize
+ }
+ return false
+}
+function nq_reserved(d: []u8,p: usize,e: usize): bool {
+ if e-p==(4 as usize) {
+  return (d[p]==(116 as u8)&&d[p+(1 as usize)]==(114 as u8)&&d[p+(2 as usize)]==(117 as u8)&&d[p+(3 as usize)]==(101 as u8))||(d[p]==(110 as u8)&&d[p+(1 as usize)]==(117 as u8)&&d[p+(2 as usize)]==(108 as u8)&&d[p+(3 as usize)]==(108 as u8))
+ }
+ return e-p==(5 as usize)&&d[p]==(102 as u8)&&d[p+(1 as usize)]==(97 as u8)&&d[p+(2 as usize)]==(108 as u8)&&d[p+(3 as usize)]==(115 as u8)&&d[p+(4 as usize)]==(101 as u8)
+}
+function nq_atomchar(c: u8): bool {
+ return c>(32 as u8)&&c!=(127 as u8)&&c!=(34 as u8)&&c!=(92 as u8)&&c!=(44 as u8)&&c!=(61 as u8)&&c!=(123 as u8)&&c!=(125 as u8)&&c!=(91 as u8)&&c!=(93 as u8)
+}
+function nq_atom(d: []u8,p: usize): usize {
+ let i: usize=p
+ while i<len(d)&&nq_atomchar(d[i])&&!nq_comment(d,i) {
+  if d[i]<(128 as u8) { i=i+(1 as usize) continue }
+  let v: u32=0 as u32
+  let n: isize=nq_scalar(d,i,false,&v)
+  if n<0 as isize { return i }
+  if (v>=128 as u32&&v<=159 as u32)||nq_unicode_ws(v) { return i }
+  i=n as usize
+ }
+ return i
+}
+function nq_put(o: []u8,n: *usize,c: u8,emit: bool): bool {
+ unsafe {
+ if !emit { return true }
+ if n[(0 as usize)]>=len(o) { return false }
+ o[n[(0 as usize)]]=c
+ n[(0 as usize)]=n[(0 as usize)]+(1 as usize)
+ return true
+ }
+}
+function nq_copy(d: []u8,a: usize,b: usize,o: []u8,n: *usize,emit: bool): bool {
+ if !emit { return true }
+ let i: usize=a
+ while i<b { if !nq_put(o,n,d[i],emit) { return false } i=i+(1 as usize) }
+ return true
+}
+// Recursive descent: value (0), implicit object (1), explicit object (2), array (3).
+function nq_parse(d: []u8,p: usize,kind: int,depth: usize,o: []u8,n: *usize,emit: bool,keys: []usize,used: *usize): isize {
+ unsafe {
+ if depth>(32 as usize) { return -3 as isize }
+ let i: usize=nq_skip(d,p)
+ if kind==0 {
+  if i>=len(d) { return -1 as isize }
+  if d[i]==(123 as u8) { return nq_parse(d,i,2,depth,o,n,emit,keys,used) }
+  if d[i]==(91 as u8) { return nq_parse(d,i,3,depth,o,n,emit,keys,used) }
+  if d[i]==(34 as u8) {
+   let q: isize=nq_quoted(d,i)
+   if q<0 as isize { return q }
+   if !nq_copy(d,i,q as usize,o,n,emit) { return -2 as isize }
+   return q
+  }
+  let e: usize=nq_atom(d,i)
+  if e==i { return -1 as isize }
+  let number: bool=nq_number(d,i,e)
+  if number&&!nq_finite(d,i,e) { return -1 as isize }
+  let quote: bool=!number&&!nq_reserved(d,i,e)
+  if quote&&!nq_put(o,n,(34 as u8),emit) { return -2 as isize }
+  if !nq_copy(d,i,e,o,n,emit) { return -2 as isize }
+  if quote&&!nq_put(o,n,(34 as u8),emit) { return -2 as isize }
+  return e as isize
+ }
+ let object: bool=kind!=3
+ let closing: u8=(93 as u8)
+ let opening: u8=(91 as u8)
+ if object { opening=(123 as u8) closing=(125 as u8) }
+ let scope: usize=used[(0 as usize)]
+ if kind!=1 { i=i+(1 as usize) }
+ if !nq_put(o,n,opening,emit) { return -2 as isize }
+ let count: usize=(0 as usize)
+ while true {
+  i=nq_skip(d,i)
+  if kind==1&&i==len(d) { break }
+  if kind!=1&&i<len(d)&&d[i]==closing { i=i+(1 as usize) break }
+  if i>=len(d) { return -1 as isize }
+  if count>(0 as usize)&&!nq_put(o,n,(44 as u8),emit) { return -2 as isize }
+  if object {
+   let a: usize=i
+   let q: bool=d[i]==(34 as u8)
+   if q {
+    let e: isize=nq_quoted(d,i)
+    if e<0 as isize { return e }
+    i=e as usize
+   } else {
+    if !nq_letter(d[i]) { return -1 as isize }
+    i=i+(1 as usize)
+    while i<len(d)&&nq_keychar(d[i]) { i=i+(1 as usize) }
+   }
+   let b: usize=i
+   let j: usize=scope
+   while j<used[(0 as usize)] {
+    if nq_equal(d,a,b,keys[j],keys[j+(1 as usize)]) { return -4 as isize }
+    j=j+(2 as usize)
+   }
+   if len(keys)-used[(0 as usize)]<(2 as usize) { return -3 as isize }
+   keys[used[(0 as usize)]]=a
+   keys[used[(0 as usize)]+(1 as usize)]=b
+   used[(0 as usize)]=used[(0 as usize)]+(2 as usize)
+   if !q&&!nq_put(o,n,(34 as u8),emit) { return -2 as isize }
+   if !nq_copy(d,a,b,o,n,emit) { return -2 as isize }
+   if !q&&!nq_put(o,n,(34 as u8),emit) { return -2 as isize }
+   if !nq_put(o,n,(58 as u8),emit) { return -2 as isize }
+   i=nq_skip(d,i)
+   if i>=len(d) { return -1 as isize }
+   if d[i]==61 as u8 { i=i+1 as usize }
+   else if d[i]!=123 as u8 { return -1 as isize }
+  }
+  let next: isize=nq_parse(d,i,0,depth+(1 as usize),o,n,emit,keys,used)
+  if next<0 as isize { return next }
+  i=next as usize
+  count=count+(1 as usize)
+  let before: usize=i
+  i=nq_skip(d,i)
+  if i<len(d)&&d[i]==44 as u8 { i=i+1 as usize continue }
+  if i==len(d)&&kind==1 { break }
+  if i<len(d)&&kind!=1&&d[i]==closing { i=i+1 as usize break }
+  if i>=len(d)||i==before { return -1 as isize }
+ }
+ used[(0 as usize)]=scope
+ if !nq_put(o,n,closing,emit) { return -2 as isize }
+ return i as isize
+ }
+}
+
+// Input and output must not alias. Validation uses the same parser as conversion.
+// Limits are implementation limits, not grammar restrictions.
+function nq_document(d: []u8,o: []u8,emit: bool,mode: int): isize {
+ if len(d)>1048576 as usize { return -3 as isize }
+ // Validate UTF-8 even inside comments.
+ let p: usize=0 as usize
+ let scalar: u32=0 as u32
+ while p<len(d) {
+  let next: isize=nq_scalar(d,p,false,&scalar)
+  if next<0 as isize { return -1 as isize }
+  p=next as usize
+ }
+ let start: usize=nq_skip(d,0 as usize)
+ if start>len(d) { return -1 as isize }
+ let n: usize=0 as usize
+ let used: usize=0 as usize
+ let keys: [usize; 2048]
+ let kind: int=1
+ if mode==0 { kind=0 }
+ else if start<len(d)&&d[start]==123 as u8 { kind=2 }
+ let e: isize=nq_parse(d,start,kind,0 as usize,o,&n,emit,slice(keys),&used)
+ if e<0 as isize { return e }
+ if nq_skip(d,e as usize)!=len(d) { return -1 as isize }
+ return n as isize
+}
+export function nqon_validate(data: []u8): isize {
+ let dummy: [u8; 1]
+ return nq_document(data,slice(dummy),false,1)
+}
+export function nqon_to_json(data: []u8,destination: []u8): isize {
+ return nq_document(data,destination,true,1)
+}
+export function nqon_validate_value(data: []u8): isize {
+ let dummy: [u8; 1]
+ return nq_document(data,slice(dummy),false,0)
+}
+export function nqon_value_to_json(data: []u8,destination: []u8): isize {
+ return nq_document(data,destination,true,0)
+}

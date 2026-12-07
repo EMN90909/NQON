@@ -1,0 +1,26 @@
+name: Native NQON qualification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: EMN90909/Noqeri
+          ref: '33e0fb0a3dd99ece14b753276e905e93bc1a739c'
+          path: compiler
+      - run: cmake -S compiler -B build -DCMAKE_BUILD_TYPE=Release -DNOQERI_GRAPHICS_PORTABLE_BUILD=ON -DNOQERI_WEB_SQL_DRIVERS=OFF
+      - run: cmake --build build --target noqeri --parallel 2
+      - run: |
+          set -euo pipefail
+          build/noqeri check tests/parser.noqeri
+          test "$(build/noqeri run tests/parser.noqeri -O0)" = 0
+          for level in O0 O3; do
+            build/noqeri emit-c tests/parser.noqeri "build/parser-$level.c" "-$level"
+            cc -std=c11 -O2 "build/parser-$level.c" -lm -o "build/parser-$level"
+            test "$("build/parser-$level")" = 0
+          done

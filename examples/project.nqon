@@ -1,0 +1,7 @@
+name = demo
+version = "1.0"
+private = true
+packages {
+    forge = "1.2"
+}
+platforms = [linux windows macos]

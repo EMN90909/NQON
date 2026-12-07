@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+import "../src/nqon.noqeri"
+function verify(): int {
+ let out: [u8; 2048]
+ let a0: [u8; 1]=[0 as u8]
+ let b0: [u8; 2]=[123 as u8,125 as u8]
+ if nqon_validate(slice(a0,0 as usize))!=0 as isize { return 1 }
+ if nqon_to_json(slice(a0,0 as usize),slice(out))!=2 as isize { return 1 }
+ let i0: usize=0 as usize
+ while i0<len(b0) { if out[i0]!=b0[i0] { return 1 } i0=i0+1 as usize }
+ let a1: [u8; 17]=[32 as u8,47 as u8,47 as u8,32 as u8,104 as u8,105 as u8,10 as u8,47 as u8,42 as u8,32 as u8,100 as u8,111 as u8,110 as u8,101 as u8,32 as u8,42 as u8,47 as u8]
+ let b1: [u8; 2]=[123 as u8,125 as u8]
+ if nqon_validate(slice(a1))!=0 as isize { return 2 }
+ if nqon_to_json(slice(a1),slice(out))!=2 as isize { return 2 }
+ let i1: usize=0 as usize
+ while i1<len(b1) { if out[i1]!=b1[i1] { return 2 } i1=i1+1 as usize }
+ let a2: [u8; 2]=[123 as u8,125 as u8]
+ let b2: [u8; 2]=[123 as u8,125 as u8]
+ if nqon_validate(slice(a2))!=0 as isize { return 3 }
+ if nqon_to_json(slice(a2),slice(out))!=2 as isize { return 3 }
+ let i2: usize=0 as usize
+ while i2<len(b2) { if out[i2]!=b2[i2] { return 3 } i2=i2+1 as usize }
+ let a3: [u8; 67]=[110 as u8,97 as u8,109 as u8,101 as u8,61 as u8,78 as u8,111 as u8,113 as u8,101 as u8,114 as u8,105 as u8,32 as u8,118 as u8,101 as u8,114 as u8,115 as u8,105 as u8,111 as u8,110 as u8,61 as u8,34 as u8,49 as u8,46 as u8,48 as u8,34 as u8,32 as u8,97 as u8,99 as u8,116 as u8,105 as u8,118 as u8,101 as u8,61 as u8,116 as u8,114 as u8,117 as u8,101 as u8,32 as u8,110 as u8,105 as u8,108 as u8,61 as u8,110 as u8,117 as u8,108 as u8,108 as u8,32 as u8,116 as u8,97 as u8,103 as u8,115 as u8,61 as u8,91 as u8,108 as u8,105 as u8,110 as u8,117 as u8,120 as u8,32 as u8,119 as u8,105 as u8,110 as u8,100 as u8,111 as u8,119 as u8,115 as u8,93 as u8]
+ let b3: [u8; 85]=[123 as u8,34 as u8,110 as u8,97 as u8,109 as u8,101 as u8,34 as u8,58 as u8,34 as u8,78 as u8,111 as u8,113 as u8,101 as u8,114 as u8,105 as u8,34 as u8,44 as u8,34 as u8,118 as u8,101 as u8,114 as u8,115 as u8,105 as u8,111 as u8,110 as u8,34 as u8,58 as u8,34 as u8,49 as u8,46 as u8,48 as u8,34 as u8,44 as u8,34 as u8,97 as u8,99 as u8,116 as u8,105 as u8,118 as u8,101 as u8,34 as u8,58 as u8,116 as u8,114 as u8,117 as u8,101 as u8,44 as u8,34 as u8,110 as u8,105 as u8,108 as u8,34 as u8,58 as u8,110 as u8,117 as u8,108 as u8,108 as u8,44 as u8,34 as u8,116 as u8,97 as u8,103 as u8,115 as u8,34 as u8,58 as u8,91 as u8,34 as u8,108 as u8,105 as u8,110 as u8,117 as u8,120 as u8,34 as u8,44 as u8,34 as u8,119 as u8,105 as u8,110 as u8,100 as u8,111 as u8,119 as u8,115 as u8,34 as u8,93 as u8,125 as u8]
+ if nqon_validate(slice(a3))!=0 as isize { return 4 }
+ if nqon_to_json(slice(a3),slice(out))!=85 as isize { return 4 }
+ let i3: usize=0 as usize
+ while i3<len(b3) { if out[i3]!=b3[i3] { return 4 } i3=i3+1 as usize }
+ let a4: [u8; 65]=[115 as u8,101 as u8,114 as u8,118 as u8,101 as u8,114 as u8,32 as u8,123 as u8,32 as u8,104 as u8,111 as u8,115 as u8,116 as u8,61 as u8,108 as u8,111 as u8,99 as u8,97 as u8,108 as u8,104 as u8,111 as u8,115 as u8,116 as u8,44 as u8,32 as u8,112 as u8,111 as u8,114 as u8,116 as u8,61 as u8,56 as u8,48 as u8,56 as u8,48 as u8,44 as u8,32 as u8,125 as u8,32 as u8,100 as u8,97 as u8,116 as u8,97 as u8,61 as u8,91 as u8,123 as u8,120 as u8,61 as u8,49 as u8,125 as u8,44 as u8,32 as u8,91 as u8,116 as u8,114 as u8,117 as u8,101 as u8,32 as u8,102 as u8,97 as u8,108 as u8,115 as u8,101 as u8,93 as u8,44 as u8,93 as u8]
+ let b4: [u8; 73]=[123 as u8,34 as u8,115 as u8,101 as u8,114 as u8,118 as u8,101 as u8,114 as u8,34 as u8,58 as u8,123 as u8,34 as u8,104 as u8,111 as u8,115 as u8,116 as u8,34 as u8,58 as u8,34 as u8,108 as u8,111 as u8,99 as u8,97 as u8,108 as u8,104 as u8,111 as u8,115 as u8,116 as u8,34 as u8,44 as u8,34 as u8,112 as u8,111 as u8,114 as u8,116 as u8,34 as u8,58 as u8,56 as u8,48 as u8,56 as u8,48 as u8,125 as u8,44 as u8,34 as u8,100 as u8,97 as u8,116 as u8,97 as u8,34 as u8,58 as u8,91 as u8,123 as u8,34 as u8,120 as u8,34 as u8,58 as u8,49 as u8,125 as u8,44 as u8,91 as u8,116 as u8,114 as u8,117 as u8,101 as u8,44 as u8,102 as u8,97 as u8,108 as u8,115 as u8,101 as u8,93 as u8,93 as u8,125 as u8]
+ if nqon_validate(slice(a4))!=0 as isize { return 5 }
+ if nqon_to_json(slice(a4),slice(out))!=73 as isize { return 5 }
+ let i4: usize=0 as usize
+ while i4<len(b4) { if out[i4]!=b4[i4] { return 5 } i4=i4+1 as usize }
+ let a5: [u8; 51]=[123 as u8,32 as u8,34 as u8,120 as u8,32 as u8,121 as u8,34 as u8,61 as u8,34 as u8,116 as u8,114 as u8,117 as u8,101 as u8,34 as u8,32 as u8,97 as u8,61 as u8,48 as u8,49 as u8,32 as u8,98 as u8,61 as u8,45 as u8,49 as u8,50 as u8,46 as u8,53 as u8,48 as u8,101 as u8,43 as u8,50 as u8,32 as u8,117 as u8,114 as u8,108 as u8,61 as u8,34 as u8,104 as u8,116 as u8,116 as u8,112 as u8,115 as u8,58 as u8,47 as u8,47 as u8,120 as u8,47 as u8,121 as u8,34 as u8,32 as u8,125 as u8]
+ let b5: [u8; 57]=[123 as u8,34 as u8,120 as u8,32 as u8,121 as u8,34 as u8,58 as u8,34 as u8,116 as u8,114 as u8,117 as u8,101 as u8,34 as u8,44 as u8,34 as u8,97 as u8,34 as u8,58 as u8,34 as u8,48 as u8,49 as u8,34 as u8,44 as u8,34 as u8,98 as u8,34 as u8,58 as u8,45 as u8,49 as u8,50 as u8,46 as u8,53 as u8,48 as u8,101 as u8,43 as u8,50 as u8,44 as u8,34 as u8,117 as u8,114 as u8,108 as u8,34 as u8,58 as u8,34 as u8,104 as u8,116 as u8,116 as u8,112 as u8,115 as u8,58 as u8,47 as u8,47 as u8,120 as u8,47 as u8,121 as u8,34 as u8,125 as u8]
+ if nqon_validate(slice(a5))!=0 as isize { return 6 }
+ if nqon_to_json(slice(a5),slice(out))!=57 as isize { return 6 }
+ let i5: usize=0 as usize
+ while i5<len(b5) { if out[i5]!=b5[i5] { return 6 } i5=i5+1 as usize }
+ let a6: [u8; 35]=[97 as u8,61 as u8,49 as u8,47 as u8,42 as u8,99 as u8,111 as u8,109 as u8,109 as u8,101 as u8,110 as u8,116 as u8,42 as u8,47 as u8,98 as u8,61 as u8,50 as u8,32 as u8,47 as u8,47 as u8,32 as u8,116 as u8,97 as u8,105 as u8,108 as u8,10 as u8,32 as u8,99 as u8,61 as u8,228 as u8,189 as u8,160 as u8,229 as u8,165 as u8,189 as u8]
+ let b6: [u8; 26]=[123 as u8,34 as u8,97 as u8,34 as u8,58 as u8,49 as u8,44 as u8,34 as u8,98 as u8,34 as u8,58 as u8,50 as u8,44 as u8,34 as u8,99 as u8,34 as u8,58 as u8,34 as u8,228 as u8,189 as u8,160 as u8,229 as u8,165 as u8,189 as u8,34 as u8,125 as u8]
+ if nqon_validate(slice(a6))!=0 as isize { return 7 }
+ if nqon_to_json(slice(a6),slice(out))!=26 as isize { return 7 }
+ let i6: usize=0 as usize
+ while i6<len(b6) { if out[i6]!=b6[i6] { return 7 } i6=i6+1 as usize }
+ let a7: [u8; 48]=[97 as u8,61 as u8,49 as u8,46 as u8,55 as u8,57 as u8,55 as u8,54 as u8,57 as u8,51 as u8,49 as u8,51 as u8,52 as u8,56 as u8,54 as u8,50 as u8,51 as u8,49 as u8,53 as u8,55 as u8,101 as u8,51 as u8,48 as u8,56 as u8,32 as u8,98 as u8,61 as u8,49 as u8,101 as u8,45 as u8,57 as u8,57 as u8,57 as u8,57 as u8,32 as u8,99 as u8,61 as u8,48 as u8,101 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8]
+ let b7: [u8; 56]=[123 as u8,34 as u8,97 as u8,34 as u8,58 as u8,49 as u8,46 as u8,55 as u8,57 as u8,55 as u8,54 as u8,57 as u8,51 as u8,49 as u8,51 as u8,52 as u8,56 as u8,54 as u8,50 as u8,51 as u8,49 as u8,53 as u8,55 as u8,101 as u8,51 as u8,48 as u8,56 as u8,44 as u8,34 as u8,98 as u8,34 as u8,58 as u8,49 as u8,101 as u8,45 as u8,57 as u8,57 as u8,57 as u8,57 as u8,44 as u8,34 as u8,99 as u8,34 as u8,58 as u8,48 as u8,101 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,125 as u8]
+ if nqon_validate(slice(a7))!=0 as isize { return 8 }
+ if nqon_to_json(slice(a7),slice(out))!=56 as isize { return 8 }
+ let i7: usize=0 as usize
+ while i7<len(b7) { if out[i7]!=b7[i7] { return 8 } i7=i7+1 as usize }
+ let a8: [u8; 23]=[34 as u8,92 as u8,117 as u8,48 as u8,48 as u8,54 as u8,49 as u8,34 as u8,61 as u8,34 as u8,92 as u8,117 as u8,68 as u8,56 as u8,51 as u8,68 as u8,92 as u8,117 as u8,68 as u8,69 as u8,48 as u8,48 as u8,34 as u8]
+ let b8: [u8; 25]=[123 as u8,34 as u8,92 as u8,117 as u8,48 as u8,48 as u8,54 as u8,49 as u8,34 as u8,58 as u8,34 as u8,92 as u8,117 as u8,68 as u8,56 as u8,51 as u8,68 as u8,92 as u8,117 as u8,68 as u8,69 as u8,48 as u8,48 as u8,34 as u8,125 as u8]
+ if nqon_validate(slice(a8))!=0 as isize { return 9 }
+ if nqon_to_json(slice(a8),slice(out))!=25 as isize { return 9 }
+ let i8: usize=0 as usize
+ while i8<len(b8) { if out[i8]!=b8[i8] { return 9 } i8=i8+1 as usize }
+ let a9: [u8; 8]=[97 as u8,61 as u8,49 as u8,194 as u8,160 as u8,98 as u8,61 as u8,50 as u8]
+ let b9: [u8; 13]=[123 as u8,34 as u8,97 as u8,34 as u8,58 as u8,49 as u8,44 as u8,34 as u8,98 as u8,34 as u8,58 as u8,50 as u8,125 as u8]
+ if nqon_validate(slice(a9))!=0 as isize { return 10 }
+ if nqon_to_json(slice(a9),slice(out))!=13 as isize { return 10 }
+ let i9: usize=0 as usize
+ while i9<len(b9) { if out[i9]!=b9[i9] { return 10 } i9=i9+1 as usize }
+ let a10: [u8; 24]=[97 as u8,61 as u8,49 as u8,46 as u8,55 as u8,57 as u8,55 as u8,54 as u8,57 as u8,51 as u8,49 as u8,51 as u8,52 as u8,56 as u8,54 as u8,50 as u8,51 as u8,49 as u8,53 as u8,56 as u8,101 as u8,51 as u8,48 as u8,56 as u8]
+ let b10: [u8; 28]=[123 as u8,34 as u8,97 as u8,34 as u8,58 as u8,49 as u8,46 as u8,55 as u8,57 as u8,55 as u8,54 as u8,57 as u8,51 as u8,49 as u8,51 as u8,52 as u8,56 as u8,54 as u8,50 as u8,51 as u8,49 as u8,53 as u8,56 as u8,101 as u8,51 as u8,48 as u8,56 as u8,125 as u8]
+ if nqon_validate(slice(a10))!=0 as isize { return 11 }
+ if nqon_to_json(slice(a10),slice(out))!=28 as isize { return 11 }
+ let i10: usize=0 as usize
+ while i10<len(b10) { if out[i10]!=b10[i10] { return 11 } i10=i10+1 as usize }
+ let bad0: [u8; 7]=[97 as u8,61 as u8,49 as u8,32 as u8,97 as u8,61 as u8,50 as u8]
+ if nqon_validate(slice(bad0))!=-4 as isize { return 30 }
+ if nqon_to_json(slice(bad0),slice(out))!=-4 as isize { return 30 }
+ let bad1: [u8; 14]=[97 as u8,61 as u8,49 as u8,32 as u8,34 as u8,92 as u8,117 as u8,48 as u8,48 as u8,54 as u8,49 as u8,34 as u8,61 as u8,50 as u8]
+ if nqon_validate(slice(bad1))!=-4 as isize { return 31 }
+ if nqon_to_json(slice(bad1),slice(out))!=-4 as isize { return 31 }
+ let bad2: [u8; 11]=[97 as u8,61 as u8,123 as u8,98 as u8,61 as u8,49 as u8,32 as u8,98 as u8,61 as u8,50 as u8,125 as u8]
+ if nqon_validate(slice(bad2))!=-4 as isize { return 32 }
+ if nqon_to_json(slice(bad2),slice(out))!=-4 as isize { return 32 }
+ let bad3: [u8; 8]=[97 as u8,61 as u8,91 as u8,49 as u8,44 as u8,44 as u8,50 as u8,93 as u8]
+ if nqon_validate(slice(bad3))!=-1 as isize { return 33 }
+ if nqon_to_json(slice(bad3),slice(out))!=-1 as isize { return 33 }
+ let bad4: [u8; 6]=[97 as u8,61 as u8,123 as u8,98 as u8,61 as u8,49 as u8]
+ if nqon_validate(slice(bad4))!=-1 as isize { return 34 }
+ if nqon_to_json(slice(bad4),slice(out))!=-1 as isize { return 34 }
+ let bad5: [u8; 2]=[97 as u8,61 as u8]
+ if nqon_validate(slice(bad5))!=-1 as isize { return 35 }
+ if nqon_to_json(slice(bad5),slice(out))!=-1 as isize { return 35 }
+ let bad6: [u8; 7]=[97 as u8,61 as u8,49 as u8,101 as u8,51 as u8,48 as u8,57 as u8]
+ if nqon_validate(slice(bad6))!=-1 as isize { return 36 }
+ if nqon_to_json(slice(bad6),slice(out))!=-1 as isize { return 36 }
+ let bad7: [u8; 24]=[97 as u8,61 as u8,49 as u8,46 as u8,55 as u8,57 as u8,55 as u8,54 as u8,57 as u8,51 as u8,49 as u8,51 as u8,52 as u8,56 as u8,54 as u8,50 as u8,51 as u8,49 as u8,53 as u8,57 as u8,101 as u8,51 as u8,48 as u8,56 as u8]
+ if nqon_validate(slice(bad7))!=-1 as isize { return 37 }
+ if nqon_to_json(slice(bad7),slice(out))!=-1 as isize { return 37 }
+ let bad8: [u8; 10]=[97 as u8,61 as u8,49 as u8,32 as u8,47 as u8,42 as u8,32 as u8,98 as u8,97 as u8,100 as u8]
+ if nqon_validate(slice(bad8))!=-1 as isize { return 38 }
+ if nqon_to_json(slice(bad8),slice(out))!=-1 as isize { return 38 }
+ let bad9: [u8; 10]=[97 as u8,61 as u8,34 as u8,92 as u8,117 as u8,68 as u8,56 as u8,48 as u8,48 as u8,34 as u8]
+ if nqon_validate(slice(bad9))!=-1 as isize { return 39 }
+ if nqon_to_json(slice(bad9),slice(out))!=-1 as isize { return 39 }
+ let bad10: [u8; 6]=[97 as u8,61 as u8,34 as u8,92 as u8,113 as u8,34 as u8]
+ if nqon_validate(slice(bad10))!=-1 as isize { return 40 }
+ if nqon_to_json(slice(bad10),slice(out))!=-1 as isize { return 40 }
+ let bad11: [u8; 7]=[97 as u8,61 as u8,91 as u8,93 as u8,98 as u8,61 as u8,49 as u8]
+ if nqon_validate(slice(bad11))!=-1 as isize { return 41 }
+ if nqon_to_json(slice(bad11),slice(out))!=-1 as isize { return 41 }
+ let bad12: [u8; 9]=[123 as u8,97 as u8,61 as u8,49 as u8,125 as u8,32 as u8,98 as u8,61 as u8,50 as u8]
+ if nqon_validate(slice(bad12))!=-1 as isize { return 42 }
+ if nqon_to_json(slice(bad12),slice(out))!=-1 as isize { return 42 }
+ let bad13: [u8; 5]=[97 as u8,46 as u8,98 as u8,61 as u8,49 as u8]
+ if nqon_validate(slice(bad13))!=-1 as isize { return 43 }
+ if nqon_to_json(slice(bad13),slice(out))!=-1 as isize { return 43 }
+ let bad14: [u8; 3]=[91 as u8,49 as u8,93 as u8]
+ if nqon_validate(slice(bad14))!=-1 as isize { return 44 }
+ if nqon_to_json(slice(bad14),slice(out))!=-1 as isize { return 44 }
+ let bad15: [u8; 73]=[97 as u8,61 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,91 as u8,48 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8,93 as u8]
+ if nqon_validate(slice(bad15))!=-3 as isize { return 45 }
+ if nqon_to_json(slice(bad15),slice(out))!=-3 as isize { return 45 }
+ let bad16: [u8; 15]=[97 as u8,61 as u8,34 as u8,114 as u8,97 as u8,119 as u8,10 as u8,110 as u8,101 as u8,119 as u8,108 as u8,105 as u8,110 as u8,101 as u8,34 as u8]
+ if nqon_validate(slice(bad16))!=-1 as isize { return 46 }
+ if nqon_to_json(slice(bad16),slice(out))!=-1 as isize { return 46 }
+ let bad17: [u8; 13]=[97 as u8,61 as u8,49 as u8,101 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8,57 as u8]
+ if nqon_validate(slice(bad17))!=-1 as isize { return 47 }
+ if nqon_to_json(slice(bad17),slice(out))!=-1 as isize { return 47 }
+ let bad18: [u8; 18]=[97 as u8,61 as u8,49 as u8,46 as u8,50 as u8,46 as u8,51 as u8,32 as u8,98 as u8,61 as u8,102 as u8,97 as u8,108 as u8,115 as u8,101 as u8,44 as u8,32 as u8,44 as u8]
+ if nqon_validate(slice(bad18))!=-1 as isize { return 48 }
+ if nqon_to_json(slice(bad18),slice(out))!=-1 as isize { return 48 }
+ let invalid_utf8: [u8; 4]=[97 as u8,61 as u8,192 as u8,128 as u8]
+ if nqon_validate(slice(invalid_utf8))!=-1 as isize { return 60 }
+ let scalar: [u8; 14]=[91 as u8,116 as u8,114 as u8,117 as u8,101 as u8,32 as u8,110 as u8,117 as u8,108 as u8,108 as u8,32 as u8,48 as u8,49 as u8,93 as u8]
+ let expected: [u8; 16]=[91 as u8,116 as u8,114 as u8,117 as u8,101 as u8,44 as u8,110 as u8,117 as u8,108 as u8,108 as u8,44 as u8,34 as u8,48 as u8,49 as u8,34 as u8,93 as u8]
+ if nqon_validate_value(slice(scalar))!=0 as isize { return 61 }
+ if nqon_value_to_json(slice(scalar),slice(out))!=len(expected) as isize { return 61 }
+ let j: usize=0 as usize
+ while j<len(expected) { if out[j]!=expected[j] { return 61 } j=j+1 as usize }
+ let tiny: [u8; 1]
+ if nqon_to_json(slice(a3),slice(tiny))!=-2 as isize { return 62 }
+ return 0
+}
+function main(): int { return verify() }
