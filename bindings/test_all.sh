@@ -66,4 +66,15 @@ gfortran -O2 bindings/fortran/nqon.f90 /tmp/nqon_c.o -o /tmp/nqon_f90 && /tmp/nq
 cobc -x -O2 bindings/cobol/nqon.cob /tmp/nqon_c.o -o /tmp/nqon_cob && /tmp/nqon_cob
 gcc -O2 bindings/objc/nqon_test.m /tmp/nqon_c.o -o /tmp/nqon_objc && /tmp/nqon_objc
 
-echo "=== All 31 installed language bindings passed! ==="
+# 32. Scala, 33. Zig, 34. Swift, 35. Julia, 36. PowerShell
+mkdir -p /tmp/scala_out && scalac -d /tmp/scala_out bindings/scala/Nqon.scala bindings/scala/TestNqon.scala && scala -cp /tmp/scala_out nqon.TestNqon
+ZIG_BIN="${ZIG_BIN:-$(command -v zig || echo /tmp/toolchains/zig-linux-x86_64-0.13.0/zig)}"
+"$ZIG_BIN" test bindings/zig/test_nqon.zig && "$ZIG_BIN" run bindings/zig/test_nqon.zig
+SWIFTC_BIN="${SWIFTC_BIN:-$(command -v swiftc || echo /tmp/toolchains/swift-6.0.3-RELEASE-ubuntu24.04/usr/bin/swiftc)}"
+"$SWIFTC_BIN" bindings/swift/Nqon.swift bindings/swift/main.swift -o /tmp/nqon_swift && /tmp/nqon_swift
+JULIA_BIN="${JULIA_BIN:-$(command -v julia || echo /tmp/toolchains/julia-1.11.3/bin/julia)}"
+"$JULIA_BIN" bindings/julia/test_nqon.jl
+PWSH_BIN="${PWSH_BIN:-$(command -v pwsh || echo /tmp/toolchains/pwsh/pwsh)}"
+"$PWSH_BIN" -NoProfile -File bindings/powershell/test_nqon.ps1
+
+echo "=== All 36 language bindings passed! ==="
