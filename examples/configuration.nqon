@@ -1,0 +1,6 @@
+app {
+    name = "Noqeri API"
+    debug = false
+    port = 8080
+    origins = ["https://example.org" "https://api.example.org"]
+}

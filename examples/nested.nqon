@@ -1,0 +1,4 @@
+company {
+ name=Noqeri
+ teams=[{name=Compiler members=[Ada Lin]} {name=Runtime members=[Sam]}]
+}

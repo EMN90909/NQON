@@ -1,0 +1,16 @@
+{
+  "model": {
+    "name": "demo",
+    "layers": [
+      128,
+      256,
+      128
+    ],
+    "learning-rate": 0.0003,
+    "dataset": "training.nqonl",
+    "labels": [
+      "positive",
+      "negative"
+    ]
+  }
+}

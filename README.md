@@ -1,36 +1,49 @@
-# NQON
+# NQON — Noqeri Object Notation
 
-Noqeri Object Notation — compact, portable structured data and project manifests.
+A compact, language-independent UTF-8 data format for objects, configuration and structured information. The native reference implementation is entirely Noqeri.
 
 ```nqon
-name = Noqeri
-version = "1.0"
-private = true
-packages {
-    forge = "1.2"
-    postgres = "2.0"
+name=Noqeri
+version="1.0"
+active=true
+server {
+    host=localhost
+    port=8080
 }
-platforms = [linux windows macos]
+platforms=[linux windows macos]
 ```
 
-The standalone parser is implemented entirely in Noqeri; no JavaScript runtime or foreign parser is needed. The format is language-independent. See [SPEC.md](SPEC.md) for grammar and compatibility details.
+Six value types: object, array, string, number, boolean and null. Optional quotes and commas, comments, explicit or implicit object braces. Duplicate keys are rejected. No executable syntax.
 
-## API
+## Specification and implementation
 
-Import `src/nqon.noqeri`. All APIs take UTF-8 byte slices. `nqon_validate(data)` validates a document and returns 0 on success; `nqon_to_json(data, destination)` returns the number of JSON bytes written. `nqon_validate_value` and `nqon_value_to_json` support individual values. Output is a lossless JSON representation of the parsed structure (not a Noqeri in-memory object tree). Caller supplies a non-overlapping output buffer. Errors: -1 syntax/Unicode/number overflow, -2 output capacity, -3 resource limit, -4 duplicate key. Output may be partial on failure.
+- [SPEC.md](SPEC.md) — normative format and interoperability rules.
+- [grammar/nqon.ebnf](grammar/nqon.ebnf) — formal lexical and structural grammar.
+- [src/nqon.noqeri](src/nqon.noqeri) — native recursive-descent parser, serializer, formatter and token tree.
+- [docs/API.md](docs/API.md) — native function signatures and token layout.
+- [docs/INTEROPERABILITY.md](docs/INTEROPERABILITY.md) — JSON and other languages.
+- [docs/SECURITY.md](docs/SECURITY.md) — error model and bounded resource use.
+- [examples/](examples/) — paired NQON/JSON samples.
+- [tests/](tests/) — native conformance tests and reusable invalid input corpus.
+
+## Native API
+
+Import src/nqon.noqeri. Validate documents with nqon_validate, convert with nqon_to_json or nqon_from_json, compact with nqon_format, and build an indexed typed tree with nqon_parse_tree. Separate value APIs cover arrays and scalar roots. All take caller-owned byte slices; see API.md for return codes and resource limits. No external parser is required.
 
 ## Build and test
 
-Using the Noqeri compiler from https://github.com/EMN90909/Noqeri:
+Build the Noqeri compiler from https://github.com/EMN90909/Noqeri (CI pins a known revision).
 
 ```sh
-noqeri check tests/parser.noqeri
-noqeri run tests/parser.noqeri -O0
-noqeri emit-c tests/parser.noqeri parser.c -O3
-cc -std=c11 -O2 parser.c -lm -o parser-test
-./parser-test
+for suite in parser serialization examples; do
+  noqeri check "tests/$suite.noqeri"
+  noqeri run "tests/$suite.noqeri" -O0
+  noqeri emit-c "tests/$suite.noqeri" "$suite.c" -O3
+  cc -std=c11 -O2 "$suite.c" -lm -o "$suite-test"
+  "./$suite-test"
+done
 ```
 
-Tests print 0 on success; the compiler-generated C is a build artifact, not a parser source dependency. The included CI pins the compiler revision used by NQONL's native workflow. No compiler integration or release binaries are implied.
+Each suite prints 0 on success. Generated C is a build artifact only. CI tests interpreted execution and native compilation at O0 and O3. The development version has not been published as a stable release.
 
-Apache License 2.0; see [LICENSE](LICENSE). Native Unicode/lexical parsing routines adapted from [NQONL](https://github.com/EMN90909/NQONL), also Apache-2.0.
+Apache License 2.0; see [LICENSE](LICENSE). Native Unicode, lexical and JSON conversion routines adapted from [NQONL](https://github.com/EMN90909/NQONL), also Apache-2.0.

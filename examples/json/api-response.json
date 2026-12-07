@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "data": [
+    {
+      "id": 1,
+      "name": "Alpha"
+    },
+    {
+      "id": 2,
+      "name": "Beta"
+    }
+  ],
+  "next": null
+}

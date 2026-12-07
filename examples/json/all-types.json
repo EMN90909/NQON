@@ -1,0 +1,18 @@
+{
+  "string": "hello",
+  "integer": -42,
+  "decimal": 3.125,
+  "boolean": false,
+  "nothing": null,
+  "list": [
+    1,
+    true,
+    null,
+    "1"
+  ],
+  "object": {
+    "x": "y"
+  },
+  "empty-list": [],
+  "empty-object": {}
+}

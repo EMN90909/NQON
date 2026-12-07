@@ -1,0 +1,40 @@
+(* NQON 0.2. EBNF with lexical predicates defined below. UTF-8. *)
+document = trivia, (object | entries), trivia, EOF ;
+single-value = trivia, value, trivia, EOF ;
+object = "{", trivia, entries, trivia, "}" ;
+entries = [entry, {separator, entry}, [trivia, ","]] ;
+entry = key, trivia, ("=", trivia, value | object) ;
+key = identifier | string ;
+identifier = (letter | "_"), {letter | digit | "_" | "-"} ;
+value = object | array | string | atom ;
+array = "[", trivia, [value, {separator, value}, [trivia, ","]], trivia, "]" ;
+separator = trivia1 | (trivia, ",", trivia) ;
+trivia = {whitespace | line-comment | block-comment} ;
+trivia1 = (whitespace | line-comment | block-comment), trivia ;
+line-comment = "//", {non-LF}, (LF | EOF) ;
+block-comment = "/*", {not-block-end}, "*/" ;
+string = '"', {unescaped | escape}, '"' ;
+escape = "\", ('"' | "\" | "/" | "b" | "f" | "n" | "r" | "t" | unicode-escape) ;
+unicode-escape = "u", hex, hex, hex, hex ;
+atom = atom-scalar, {atom-scalar} ;
+number = ["-"], ("0" | nonzero, {digit}), [".", digit, {digit}],
+         [("e" | "E"), ["+" | "-"], digit, {digit}] ;
+letter = "A".."Z" | "a".."z" ;
+digit = "0".."9" ;
+nonzero = "1".."9" ;
+hex = digit | "a".."f" | "A".."F" ;
+
+(* Lexical rules:
+   Scan atom maximally. Stop before whitespace, comment starts, ASCII
+   controls, DEL, C1 controls, quote, backslash, comma, equals or brackets/braces.
+   Classify exact true/false as boolean, null as null, full number match as
+   number (reject binary64 overflow), otherwise string.
+   unescaped is a Unicode scalar except U+0000..001F, quote and backslash.
+   Escaped surrogate pairs must form one scalar; lone surrogates are invalid.
+   whitespace: U+0009..000D, 0020, 00A0, 1680, 2000..200A, 2028, 2029,
+               202F, 205F, 3000, FEFF.
+   not-block-end consumes a scalar unless next input is "*/".
+   non-LF excludes U+000A.
+   Reject duplicate decoded keys in each object. No Unicode normalization.
+   EOF means end of input; the entire document must be consumed.
+*)
