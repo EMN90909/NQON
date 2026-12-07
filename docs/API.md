@@ -24,3 +24,7 @@ Kinds: 1 object, 2 array, 3 string, 4 number, 5 boolean, 6 null, 7 object key. T
 For `a=[1 true]`, preorder tokens are object, key, array, number, boolean. The array's subtree-end is 5, the same as the root's. The root spans the entire emitted JSON document.
 
 See `tests/serialization.noqeri` for native API calls and checks.
+
+## Extended API
+
+`nqon_parse_value_tree(data, json, tokens, json_size)` uses the same layout for any root value. Import `src/tree.noqeri` for typed access and `src/file.noqeri` for optional file I/O. See [TREE.md](TREE.md) and [FILES.md](FILES.md) for signatures and additional error codes.

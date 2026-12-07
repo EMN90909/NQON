@@ -1,0 +1,20 @@
+{
+  "service": "api",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat",
+      "auth": true
+    }
+  ],
+  "limits": {
+    "requests": 1000,
+    "timeout": 30
+  },
+  "metadata": null
+}

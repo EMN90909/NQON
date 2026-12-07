@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+import "../src/file.noqeri"
+function verify_file(): int {
+ let data: [u8; 4]=[97 as u8,61 as u8,52 as u8,50 as u8]
+ let expected: [u8; 8]=[123 as u8,34 as u8,97 as u8,34 as u8,58 as u8,52 as u8,50 as u8,125 as u8]
+ let buffer: [u8; 64]
+ let json: [u8; 64]
+ let tiny: [u8; 1]
+ if nqon_write_file("nqon-test.tmp",slice(data))!=4 as isize { return 1 }
+ if nqon_read_file("nqon-test.tmp",slice(tiny))!=-2 as isize { return 2 }
+ if nqon_load_json("nqon-test.tmp",slice(buffer),slice(json))!=8 as isize { return 3 }
+ let i: usize=0 as usize
+ while i<len(expected) { if expected[i]!=json[i] { return 4 } i=i+1 as usize }
+ return 0
+}
+print(verify_file())

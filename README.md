@@ -30,12 +30,18 @@ Six value types: object, array, string, number, boolean and null. Optional quote
 
 Import src/nqon.noqeri. Validate documents with nqon_validate, convert with nqon_to_json or nqon_from_json, compact with nqon_format, and build an indexed typed tree with nqon_parse_tree. Separate value APIs cover arrays and scalar roots. All take caller-owned byte slices; see API.md for return codes and resource limits. No external parser is required.
 
+## Direct data access and files
+
+- [Typed tree access](docs/TREE.md): object lookup, array indexing, decoded strings, boolean access, lengths, raw numbers and subtrees.
+- [Native file API](docs/FILES.md): bounded file read, validation before writing, JSON loading.
+- [ABNF grammar](grammar/nqon.abnf), [implementer's guide](docs/IMPLEMENTERS.md) and [JSON comparison](docs/JSON-COMPARISON.md).
+
 ## Build and test
 
 Build the Noqeri compiler from https://github.com/EMN90909/Noqeri (CI pins a known revision).
 
 ```sh
-for suite in parser serialization examples; do
+for suite in parser serialization examples access file corpus; do
   noqeri check "tests/$suite.noqeri"
   noqeri run "tests/$suite.noqeri" -O0
   noqeri emit-c "tests/$suite.noqeri" "$suite.c" -O3

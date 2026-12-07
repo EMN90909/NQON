@@ -1,3 +1,7 @@
-# Grammar
+# Grammars
 
-[nqon.ebnf](nqon.ebnf) is the standalone EBNF for NQON 0.2. Lexical predicates and semantic checks in its final comment are normative together with [SPEC.md](../SPEC.md). This is human-readable EBNF, not a grammar-generator input. The native reference parser is hand-written recursive descent in `src/nqon.noqeri`.
+- nqon.ebnf: normative structural and lexical EBNF.
+- nqon.abnf: equivalent UTF-8 byte-oriented ABNF with semantic predicates.
+- SPEC.md: lexical precedence, Unicode, duplicate keys, number range and conformance requirements.
+
+Neither grammar alone expresses semantic validation. The reference parser is handwritten recursive descent in Noqeri; no parser generator is required.

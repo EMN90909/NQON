@@ -1,4 +1,4 @@
-(* NQON 0.2. EBNF with lexical predicates defined below. UTF-8. *)
+(* NQON 0.3. EBNF with lexical predicates defined below. UTF-8. *)
 document = trivia, (object | entries), trivia, EOF ;
 single-value = trivia, value, trivia, EOF ;
 object = "{", trivia, entries, trivia, "}" ;

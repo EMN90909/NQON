@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "sku": "001",
+      "name": "USB cable",
+      "stock": 20,
+      "price": 4.5
+    },
+    {
+      "id": 2,
+      "sku": "002",
+      "name": "Keyboard",
+      "stock": 0,
+      "price": 29.99
+    }
+  ],
+  "currency": "USD"
+}

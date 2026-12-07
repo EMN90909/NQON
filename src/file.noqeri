@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+module noqeri.std.nqon_file
+import "nqon.noqeri"
+extern function fileOpen(path: string, flags: u32): isize
+extern function fileClose(handle: usize): isize
+extern function fileRead(handle: usize,data: *u8,count: usize): isize
+extern function fileWrite(handle: usize,data: *u8,count: usize): isize
+
+// Read entire file into caller buffer; probe one additional byte to detect truncation.
+export function nqon_read_file(path: string,buffer: []u8): isize {
+ let h: isize=fileOpen(path,1 as u32)
+ if h<0 as isize { return -6 as isize }
+ let n: usize=0 as usize
+ while n<len(buffer) {
+  let got: isize=fileRead(h as usize,&buffer[n],len(buffer)-n)
+  if got<0 as isize||got as usize>len(buffer)-n { fileClose(h as usize) return -6 as isize }
+  if got==0 as isize {
+   if fileClose(h as usize)<0 as isize { return -6 as isize }
+   return n as isize
+  }
+  n=n+got as usize
+ }
+ let one: [u8; 1]
+ let more: isize=fileRead(h as usize,&one[0 as usize],1 as usize)
+ let closed: isize=fileClose(h as usize)
+ if more<0 as isize||closed<0 as isize { return -6 as isize }
+ if more>0 as isize { return -2 as isize }
+ return n as isize
+}
+export function nqon_load_json(path: string,buffer: []u8,json: []u8): isize {
+ let n: isize=nqon_read_file(path,buffer)
+ if n<0 as isize { return n }
+ return nqon_to_json(slice(buffer,n as usize),json)
+}
+// Validate before opening/truncating output. Not an atomic write.
+export function nqon_write_file(path: string,data: []u8): isize {
+ let valid: isize=nqon_validate(data)
+ if valid<0 as isize { return valid }
+ let h: isize=fileOpen(path,14 as u32)
+ if h<0 as isize { return -6 as isize }
+ let n: usize=0 as usize
+ while n<len(data) {
+  let wrote: isize=fileWrite(h as usize,&data[n],len(data)-n)
+  if wrote<=0 as isize||wrote as usize>len(data)-n { fileClose(h as usize) return -6 as isize }
+  n=n+wrote as usize
+ }
+ if fileClose(h as usize)<0 as isize { return -6 as isize }
+ return n as isize
+}

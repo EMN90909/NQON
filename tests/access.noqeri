@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+import "../src/tree.noqeri"
+function verify_access(): int {
+ let json: [u8; 1024]
+ let table: [usize; 256]
+ let out: [u8; 128]
+ let size: usize=0 as usize
+ let data: [u8; 48]=[110 as u8,97 as u8,109 as u8,101 as u8,61 as u8,34 as u8,78 as u8,111 as u8,113 as u8,101 as u8,114 as u8,105 as u8,34 as u8,32 as u8,34 as u8,97 as u8,92 as u8,117 as u8,48 as u8,48 as u8,54 as u8,50 as u8,34 as u8,61 as u8,91 as u8,116 as u8,114 as u8,117 as u8,101 as u8,32 as u8,102 as u8,97 as u8,108 as u8,115 as u8,101 as u8,32 as u8,110 as u8,117 as u8,108 as u8,108 as u8,32 as u8,123 as u8,120 as u8,61 as u8,52 as u8,50 as u8,125 as u8,93 as u8]
+ let key: [u8; 2]=[97 as u8,98 as u8]
+ let name: [u8; 4]=[110 as u8,97 as u8,109 as u8,101 as u8]
+ let x: [u8; 1]=[120 as u8]
+ let missing: [u8; 7]=[109 as u8,105 as u8,115 as u8,115 as u8,105 as u8,110 as u8,103 as u8]
+ let expected: [u8; 6]=[78 as u8,111 as u8,113 as u8,101 as u8,114 as u8,105 as u8]
+ let vdata: [u8; 10]=[91 as u8,49 as u8,32 as u8,34 as u8,240 as u8,159 as u8,154 as u8,128 as u8,34 as u8,93 as u8]
+ let rocket: [u8; 4]=[240 as u8,159 as u8,154 as u8,128 as u8]
+
+ let n: isize=nqon_parse_tree(slice(data),slice(json),slice(table),&size)
+ if n!=11 as isize { return 1 }
+ let t: []usize=slice(table,(n as usize)*4 as usize)
+ let j: []u8=slice(json,size)
+ if nqon_length(t,0 as usize)!=2 as isize { return 2 }
+ let a: isize=nqon_get(j,t,0 as usize,slice(key))
+ if a!=4 as isize||nqon_length(t,a as usize)!=4 as isize { return 3 }
+ let b: isize=nqon_at(t,a as usize,0 as usize)
+ if b<0 as isize||nqon_boolean(j,t,b as usize)!=1 as isize { return 4 }
+ b=nqon_at(t,a as usize,1 as usize)
+ if b<0 as isize||nqon_boolean(j,t,b as usize)!=0 as isize { return 5 }
+ b=nqon_at(t,a as usize,2 as usize)
+ if b<0 as isize||nqon_kind(t,b as usize)!=6 as isize { return 6 }
+ b=nqon_at(t,a as usize,3 as usize)
+ if b<0 as isize { return 7 }
+ let c: isize=nqon_get(j,t,b as usize,slice(x))
+ if c<0 as isize||nqon_raw(j,t,c as usize,slice(out))!=2 as isize||out[0 as usize]!=52 as u8||out[1 as usize]!=50 as u8 { return 8 }
+ if nqon_at(t,a as usize,4 as usize)!=-5 as isize||nqon_get(j,t,0 as usize,slice(missing))!=-5 as isize { return 9 }
+ b=nqon_get(j,t,0 as usize,slice(name))
+ if b<0 as isize||nqon_string(j,t,b as usize,slice(out))!=6 as isize { return 10 }
+ let i: usize=0 as usize
+ while i<len(expected) { if out[i]!=expected[i] { return 11 } i=i+1 as usize }
+ n=nqon_parse_value_tree(slice(vdata),slice(json),slice(table),&size)
+ if n!=3 as isize { return 12 }
+ t=slice(table,n as usize*4 as usize)
+ j=slice(json,size)
+ b=nqon_at(t,0 as usize,1 as usize)
+ if b<0 as isize||nqon_string(j,t,b as usize,slice(out))!=4 as isize { return 13 }
+ i=0 as usize
+ while i<len(rocket) { if out[i]!=rocket[i] { return 14 } i=i+1 as usize }
+ return 0
+}
+print(verify_access())

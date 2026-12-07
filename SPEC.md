@@ -1,10 +1,10 @@
-# NQON 0.2 — Noqeri Object Notation
+# NQON 0.3 — Noqeri Object Notation
 
 NQON is a language-independent UTF-8 data format for structured objects and configuration. Extension: .nqon. No executable semantics.
 
 ## Grammar (EBNF)
 
-The complete lexical grammar is in [grammar/nqon.ebnf](grammar/nqon.ebnf). The following summarizes its structural productions.
+The complete lexical grammar is in [grammar/nqon.ebnf](grammar/nqon.ebnf). A byte-oriented companion grammar is in [grammar/nqon.abnf](grammar/nqon.abnf). The following summarizes its structural productions.
 
 ```ebnf
 document = trivia, (object | entries), trivia, EOF ;
@@ -55,3 +55,7 @@ Extension: .nqon. UTF-8, no mandatory final newline. The format defines no regis
 A conforming reader must consume the whole input, reject duplicate decoded keys, malformed escapes, invalid UTF-8, invalid nesting and overflowing number tokens, and maintain value types. It may impose documented resource limits. A writer must emit a valid representation that preserves data types and contents within the agreed numeric model. The reference native API returns errors instead of partial success; all output must be discarded after negative returns.
 
 License: Apache-2.0.
+
+## Access APIs
+
+The reference implementation provides indexed trees for documents and single values, and optional file I/O. These are implementation facilities, not additions to the wire syntax. The format remains compatible with version 0.2.

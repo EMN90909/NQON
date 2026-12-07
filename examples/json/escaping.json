@@ -1,0 +1,7 @@
+{
+  "a b": "line\nnext",
+  "quote\"key": "backslash\\value",
+  "null": "null",
+  "value": "01",
+  "url": "https://example.com/api"
+}

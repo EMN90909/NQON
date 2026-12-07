@@ -17,7 +17,7 @@ jobs:
       - run: cmake --build build --target noqeri --parallel 2
       - run: |
           set -euo pipefail
-          for suite in parser serialization examples; do
+          for suite in parser serialization examples access file corpus; do
             build/noqeri check "tests/$suite.noqeri"
             test "$(build/noqeri run "tests/$suite.noqeri" -O0)" = 0
             for level in O0 O3; do
@@ -26,3 +26,4 @@ jobs:
               test "$("build/$suite-$level")" = 0
             done
           done
+          rm -f nqon-test.tmp

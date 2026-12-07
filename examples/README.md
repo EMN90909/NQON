@@ -14,3 +14,7 @@ Each named `.nqon` sample has a semantically equivalent JSON document in `json/`
 - [manifest](./manifest.nqon) — [JSON equivalent](./json/manifest.json)
 - [explicit](./explicit.nqon) — [JSON equivalent](./json/explicit.json)
 - [empty](./empty.nqon) — [JSON equivalent](./json/empty.json)
+
+## Additional paired examples
+
+AI training, web service routes, inventory, localization, telemetry and escaping. Each has a matching JSON file in json/. Single-root value examples live in values/ and require the value API.

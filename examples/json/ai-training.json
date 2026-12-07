@@ -1,0 +1,23 @@
+{
+  "model": {
+    "name": "NQNX",
+    "parameters": 7000000000,
+    "precision": "bf16"
+  },
+  "datasets": [
+    {
+      "path": "train.nqonl",
+      "weight": 0.8
+    },
+    {
+      "path": "eval.jsonl",
+      "weight": 0.2
+    }
+  ],
+  "training": {
+    "epochs": 3,
+    "learning-rate": 0.00002,
+    "shuffle": true,
+    "seed": 42
+  }
+}

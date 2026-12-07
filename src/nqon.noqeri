@@ -540,19 +540,11 @@ function nq_json_parse(d: []u8,p: usize,kind: int,depth: usize,o: []u8,n: *usize
  return i as isize
  }
 }
+// Legacy spelling retained for source compatibility.
 export function nqonq_from_json(data: []u8,destination: []u8): isize {
- if len(data)==(0 as usize)||len(data)>(1048576 as usize) { return -3 as isize }
- let start: usize=nq_json_skip(data,(0 as usize))
- if start>=len(data)||data[start]!=(123 as u8) { return -1 as isize }
- let n: usize=(0 as usize)
- let used: usize=(0 as usize)
- let keys: [usize; 2048]
- let e: isize=nq_json_parse(data,start,1,(0 as usize),destination,&n,slice(keys),&used)
- if e<0 as isize { return e }
- if nq_json_skip(data,e as usize)!=len(data) { return -1 as isize }
- if n>(1048576 as usize) { return -3 as isize }
- return n as isize
-}function nq_from_json(data: []u8,destination: []u8,document: bool): isize {
+ return nqon_from_json(data,destination)
+}
+function nq_from_json(data: []u8,destination: []u8,document: bool): isize {
  if len(data)>1048576 as usize { return -3 as isize }
  let start: usize=nq_json_skip(data,0 as usize)
  if start>=len(data) { return -1 as isize }
@@ -655,6 +647,21 @@ export function nqon_parse_tree(data: []u8,json: []u8,tokens: []usize,json_size:
   if e<0 as isize { return e }
   return -1 as isize
  }
+ json_size[0 as usize]=n as usize
+ return used as isize
+ }
+}
+
+// Parse any root value into the same typed token representation.
+export function nqon_parse_value_tree(data: []u8,json: []u8,tokens: []usize,json_size: *usize): isize {
+ unsafe {
+ if json_size==null { return -1 as isize }
+ let n: isize=nqon_value_to_json(data,json)
+ if n<0 as isize { return n }
+ let used: usize=0 as usize
+ let e: isize=nq_index(slice(json,n as usize),0 as usize,0 as usize,tokens,&used,false)
+ if e<0 as isize { return e }
+ if e!=n { return -1 as isize }
  json_size[0 as usize]=n as usize
  return used as isize
  }

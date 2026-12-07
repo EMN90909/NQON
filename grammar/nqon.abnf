@@ -1,0 +1,44 @@
+; SPDX-License-Identifier: Apache-2.0
+; NQON 0.3 byte-oriented ABNF (RFC 5234 / RFC 7405).
+; Lexical predicates below are normative alongside SPEC.md.
+document = trivia (object / entries) trivia
+single-value = trivia value trivia
+object = %x7B trivia entries trivia %x7D
+entries = [entry *(separator entry) [trivia %x2C]]
+entry = key trivia (%x3D trivia value / object)
+key = identifier / string
+identifier = (ALPHA / %x5F) *(ALPHA / DIGIT / %x5F / %x2D)
+value = object / array / string / atom
+array = %x5B trivia [value *(separator value) [trivia %x2C]] trivia %x5D
+separator = 1*trivia-unit / (trivia %x2C trivia)
+trivia = *trivia-unit
+trivia-unit = whitespace / line-comment / block-comment
+whitespace = %x09-0D / %x20 / %xC2.A0 / %xE1.9A.80 /
+             (%xE2.80 %x80-8A) / %xE2.80.A8 / %xE2.80.A9 /
+             %xE2.80.AF / %xE2.81.9F / %xE3.80.80 / %xEF.BB.BF
+line-comment = %x2F.2F *non-lf [LF]
+block-comment = %x2F.2A *not-block-end %x2A.2F
+string = %x22 *(unescaped / escape) %x22
+escape = %x5C (%x22 / %x5C / %x2F / %x62 / %x66 /
+               %x6E / %x72 / %x74 / (%x75 4HEXDIG))
+unescaped = %x20-21 / %x23-5B / %x5D-7F / utf8-multi
+atom = 1*atom-scalar
+number = [%x2D] (%x30 / (%x31-39 *DIGIT))
+         [%x2E 1*DIGIT] [(%x65 / %x45) [%x2B / %x2D] 1*DIGIT]
+true = %s"true"
+false = %s"false"
+null = %s"null"
+utf8-scalar = %x00-7F / utf8-multi
+utf8-multi = %xC2-DF cont / %xE0 %xA0-BF cont /
+             %xE1-EC 2cont / %xED %x80-9F cont / %xEE-EF 2cont /
+             %xF0 %x90-BF 2cont / %xF1-F3 3cont / %xF4 %x80-8F 2cont
+cont = %x80-BF
+; Semantic lexical predicates (not expressible by the plain productions):
+non-lf = utf8-scalar ; except LF
+not-block-end = utf8-scalar ; only when next bytes are not %x2A.2F
+atom-scalar = utf8-scalar ; exclude whitespace, C0/C1, DEL,
+; quote, backslash, comma, equals, brackets/braces and comment starts.
+; Atom scanning is maximal. Classify entire atom: true/false, null,
+; number, otherwise string. Reject numeric overflow and unpaired
+; escaped surrogates. Reject duplicate decoded keys and trailing input.
+; Line comments stop at first LF or actual end of input.
