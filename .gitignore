@@ -5,3 +5,4 @@
 *.exe
 /parser-test
 /parser.c
+__pycache__/
