@@ -17,10 +17,12 @@ jobs:
       - run: cmake --build build --target noqeri --parallel 2
       - run: |
           set -euo pipefail
-          build/noqeri check tests/parser.noqeri
-          test "$(build/noqeri run tests/parser.noqeri -O0)" = 0
-          for level in O0 O3; do
-            build/noqeri emit-c tests/parser.noqeri "build/parser-$level.c" "-$level"
-            cc -std=c11 -O2 "build/parser-$level.c" -lm -o "build/parser-$level"
-            test "$("build/parser-$level")" = 0
+          for suite in parser serialization; do
+            build/noqeri check "tests/$suite.noqeri"
+            test "$(build/noqeri run "tests/$suite.noqeri" -O0)" = 0
+            for level in O0 O3; do
+              build/noqeri emit-c "tests/$suite.noqeri" "build/$suite-$level.c" "-$level"
+              cc -std=c11 -O2 "build/$suite-$level.c" -lm -o "build/$suite-$level"
+              test "$("build/$suite-$level")" = 0
+            done
           done
