@@ -137,4 +137,4 @@ function verify(): int {
  if nqon_to_json(slice(a3),slice(tiny))!=-2 as isize { return 62 }
  return 0
 }
-function main(): int { return verify() }
+print(verify())
