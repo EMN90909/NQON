@@ -15,9 +15,10 @@ jobs:
           path: compiler
       - run: cmake -S compiler -B build -DCMAKE_BUILD_TYPE=Release -DNOQERI_GRAPHICS_PORTABLE_BUILD=ON -DNOQERI_WEB_SQL_DRIVERS=OFF
       - run: cmake --build build --target noqeri --parallel 2
-      - run: |
+      - name: Run pure Noqeri suites (interp + native C11 O0/O3)
+        run: |
           set -euo pipefail
-          for suite in parser serialization examples access file corpus; do
+          for suite in parser serialization examples access corpus parity; do
             build/noqeri check "tests/$suite.noqeri"
             test "$(build/noqeri run "tests/$suite.noqeri" -O0)" = 0
             for level in O0 O3; do
@@ -26,4 +27,19 @@ jobs:
               test "$("build/$suite-$level")" = 0
             done
           done
+      - name: Run host file I/O suite
+        run: |
+          set -euo pipefail
+          build/noqeri check "tests/file.noqeri"
+          test "$(build/noqeri run "tests/file.noqeri" -O0)" = 0
           rm -f nqon-test.tmp
+      - name: Test JS, Python, C11 bindings and CLI
+        run: |
+          set -euo pipefail
+          node --import ./bindings/js/register.mjs -e "import cfg from './examples/project-latest.nqon'; if (cfg.name !== 'demo' || cfg.version !== '>' || cfg.packages.forge !== '>') process.exit(1);"
+          node -e "import { createRequire } from 'node:module'; const req = createRequire(import.meta.url); req('./bindings/js/register.cjs'); const cfg = req('./examples/project-latest.nqon'); if (cfg.version !== '>') process.exit(1);"
+          python3 -c "import sys; sys.path.insert(0, 'bindings/python'); import nqon; d = nqon.load(open('examples/project-latest.nqon')); assert d['version'] == '>' and d['packages']['forge'] == '>'"
+          node bin/nqon.mjs check examples/project-latest.nqon
+          test "$(node bin/nqon.mjs get examples/project-latest.nqon packages.forge)" = ">"
+          cc -std=c11 -O3 bindings/c/nqon.c benchmarks/bench_nqon_vs_json.c -o build/bench_nqon
+          ./build/bench_nqon

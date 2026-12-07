@@ -571,6 +571,11 @@ export function nqon_format(data: []u8,scratch: []u8,destination: []u8): isize {
  if n<0 as isize { return n }
  return nqon_from_json(slice(scratch,n as usize),destination)
 }
+export function nqon_value_format(data: []u8,scratch: []u8,destination: []u8): isize {
+ let n: isize=nqon_value_to_json(data,scratch)
+ if n<0 as isize { return n }
+ return nqon_value_from_json(slice(scratch,n as usize),destination)
+}
 
 // Preorder token table: kind, start byte, end byte, next sibling index.
 // Object keys are kind 7 and immediately precede their value.

@@ -1,0 +1,18 @@
+{
+  "name": "@noqeri/nqon",
+  "version": "0.4.0",
+  "description": "NQON (Noqeri Object Notation) parser, serializer, and .nqon import/require loader for JavaScript and TypeScript",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./register": "./register.mjs",
+    "./register.cjs": "./register.cjs",
+    "./loader": "./loader.mjs"
+  },
+  "license": "Apache-2.0"
+}

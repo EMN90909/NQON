@@ -217,3 +217,182 @@ export function nqon_boolean(j: []u8,t: []usize,id: usize): isize {
  if e-a==5 as usize&&j[a]==102 as u8&&j[a+1 as usize]==97 as u8&&j[a+2 as usize]==108 as u8&&j[a+3 as usize]==115 as u8&&j[a+4 as usize]==101 as u8 { return 0 as isize }
  return -1 as isize
 }
+
+export function nqon_is_object(t: []usize,id: usize): bool { return nqon_kind(t,id)==1 as isize }
+export function nqon_is_array(t: []usize,id: usize): bool { return nqon_kind(t,id)==2 as isize }
+export function nqon_is_string(t: []usize,id: usize): bool { return nqon_kind(t,id)==3 as isize }
+export function nqon_is_number(t: []usize,id: usize): bool { return nqon_kind(t,id)==4 as isize }
+export function nqon_is_boolean(t: []usize,id: usize): bool { return nqon_kind(t,id)==5 as isize }
+export function nqon_is_null(t: []usize,id: usize): bool { return nqon_kind(t,id)==6 as isize }
+
+export function nqon_has(j: []u8,t: []usize,id: usize,key: []u8): bool {
+ return nqon_get(j,t,id,key)>=0 as isize
+}
+
+export function nqon_key_at(t: []usize,id: usize,index: usize): isize {
+ if !na_valid(t,id)||t[id*4 as usize]!=1 as usize { return -1 as isize }
+ let end: usize=t[id*4 as usize+3 as usize]
+ let i: usize=id+1 as usize
+ let k: usize=0 as usize
+ while i<end {
+  if !na_valid(t,i)||t[i*4 as usize]!=7 as usize||i+1 as usize>=end||!na_valid(t,i+1 as usize) { return -1 as isize }
+  let next: usize=t[(i+1 as usize)*4 as usize+3 as usize]
+  if next>end { return -1 as isize }
+  if k==index { return i as isize }
+  i=next
+  k=k+1 as usize
+ }
+ return -5 as isize
+}
+
+export function nqon_string_eq(j: []u8,t: []usize,id: usize,expected: []u8): bool {
+ if !na_valid(t,id) { return false }
+ let b: usize=id*4 as usize
+ if t[b]!=3 as usize&&t[b]!=7 as usize { return false }
+ return na_match(j,t[b+1 as usize],t[b+2 as usize],expected)
+}
+
+export function nqon_i64(j: []u8,t: []usize,id: usize,out: *i64): isize {
+ unsafe {
+ if out==null||!na_valid(t,id)||t[id*4 as usize]!=4 as usize { return -1 as isize }
+ let a: usize=t[id*4 as usize+1 as usize]
+ let e: usize=t[id*4 as usize+2 as usize]
+ if e>len(j)||a>=e { return -1 as isize }
+ let i: usize=a
+ let neg: bool=false
+ if j[i]==45 as u8 { neg=true i=i+1 as usize }
+ if i>=e { return -1 as isize }
+ let acc: u64=0 as u64
+ let limit: u64=9223372036854775807 as u64
+ if neg { limit=9223372036854775808 as u64 }
+ while i<e {
+  let c: u8=j[i]
+  if !na_digit(c) { return -1 as isize }
+  let d: u64=(c as u64)-(48 as u64)
+  if acc>(limit-d)/(10 as u64) { return -1 as isize }
+  acc=acc*(10 as u64)+d
+  i=i+1 as usize
+ }
+ if neg {
+  if acc==(9223372036854775808 as u64) { out[0 as usize]=(-9223372036854775807 as i64)-(1 as i64) }
+  else { out[0 as usize]=0 as i64-(acc as i64) }
+ } else {
+  out[0 as usize]=acc as i64
+ }
+ return 0 as isize
+ }
+}
+
+export function nqon_float(j: []u8,t: []usize,id: usize,out: *float): isize {
+ unsafe {
+ if out==null||!na_valid(t,id)||t[id*4 as usize]!=4 as usize { return -1 as isize }
+ let a: usize=t[id*4 as usize+1 as usize]
+ let e: usize=t[id*4 as usize+2 as usize]
+ if e>len(j)||a>=e { return -1 as isize }
+ let i: usize=a
+ let neg: bool=false
+ if j[i]==45 as u8 { neg=true i=i+1 as usize }
+ if i>=e { return -1 as isize }
+ let val: float=0.0
+ let digits: int=0
+ while i<e&&na_digit(j[i]) {
+  val=val*10.0+((j[i] as int-48) as float)
+  digits=digits+1
+  i=i+1 as usize
+ }
+ if i<e&&j[i]==46 as u8 {
+  i=i+1 as usize
+  if i>=e||!na_digit(j[i]) { return -1 as isize }
+  let scale: float=0.1
+  while i<e&&na_digit(j[i]) {
+   val=val+((j[i] as int-48) as float)*scale
+   scale=scale*0.1
+   digits=digits+1
+   i=i+1 as usize
+  }
+ }
+ if digits==0 { return -1 as isize }
+ if i<e&&(j[i]==69 as u8||j[i]==101 as u8) {
+  i=i+1 as usize
+  let exp_neg: bool=false
+  if i<e&&(j[i]==43 as u8||j[i]==45 as u8) { exp_neg=j[i]==45 as u8 i=i+1 as usize }
+  if i>=e||!na_digit(j[i]) { return -1 as isize }
+  let exp: int=0
+  while i<e&&na_digit(j[i]) {
+   if exp<10000 { exp=exp*10+(j[i] as int-48) }
+   i=i+1 as usize
+  }
+  let factor: float=1.0
+  let p: int=0
+  while p<exp { factor=factor*10.0 p=p+1 }
+  if exp_neg { val=val/factor } else { val=val*factor }
+ }
+ if i!=e { return -1 as isize }
+ if neg { val=0.0-val }
+ out[0 as usize]=val
+ return 0 as isize
+ }
+}
+
+function na_match_range(j: []u8,a: usize,b: usize,key: []u8,ks: usize,ke: usize): bool {
+ if b>len(j)||a>=b||b-a<2 as usize||j[a]!=34 as u8||j[b-1 as usize]!=34 as u8 { return false }
+ let p: usize=a+1 as usize
+ let q: usize=ks
+ let v: u32=0 as u32
+ let w: u32=0 as u32
+ while p<b-1 as usize&&q<ke {
+  let x: isize=na_scalar(j,p,true,&v)
+  let y: isize=na_scalar(key,q,false,&w)
+  if x<0 as isize||y<0 as isize||v!=w { return false }
+  p=x as usize
+  q=y as usize
+ }
+ return p==b-1 as usize&&q==ke
+}
+
+function na_get_range(j: []u8,t: []usize,id: usize,key: []u8,ks: usize,ke: usize): isize {
+ if !na_valid(t,id)||t[id*4 as usize]!=1 as usize { return -1 as isize }
+ let end: usize=t[id*4 as usize+3 as usize]
+ let i: usize=id+1 as usize
+ while i<end {
+  if !na_valid(t,i)||t[i*4 as usize]!=7 as usize||i+1 as usize>=end||!na_valid(t,i+1 as usize) { return -1 as isize }
+  let b: usize=i*4 as usize
+  let next: usize=t[(i+1 as usize)*4 as usize+3 as usize]
+  if next>end||t[b+2 as usize]>len(j) { return -1 as isize }
+  if na_match_range(j,t[b+1 as usize],t[b+2 as usize],key,ks,ke) { return (i+1 as usize) as isize }
+  i=next
+ }
+ return -5 as isize
+}
+
+export function nqon_path(j: []u8,t: []usize,id: usize,path: []u8): isize {
+ if !na_valid(t,id) { return -1 as isize }
+ if len(path)==0 as usize { return id as isize }
+ let cur: usize=id
+ let p: usize=0 as usize
+ while p<len(path) {
+  if path[p]==46 as u8 { p=p+1 as usize continue }
+  if path[p]==91 as u8 {
+   p=p+1 as usize
+   if p>=len(path)||!na_digit(path[p]) { return -1 as isize }
+   let idx: usize=0 as usize
+   while p<len(path)&&na_digit(path[p]) {
+    idx=idx*(10 as usize)+((path[p] as usize)-(48 as usize))
+    p=p+1 as usize
+   }
+   if p>=len(path)||path[p]!=93 as u8 { return -1 as isize }
+   p=p+1 as usize
+   let next: isize=nqon_at(t,cur,idx)
+   if next<0 as isize { return next }
+   cur=next as usize
+  } else {
+   let start: usize=p
+   while p<len(path)&&path[p]!=46 as u8&&path[p]!=91 as u8 { p=p+1 as usize }
+   let next: isize=na_get_range(j,t,cur,path,start,p)
+   if next<0 as isize { return next }
+   cur=next as usize
+  }
+ }
+ return cur as isize
+}
+

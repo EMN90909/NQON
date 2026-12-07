@@ -47,3 +47,8 @@ export function nqon_write_file(path: string,data: []u8): isize {
  if fileClose(h as usize)<0 as isize { return -6 as isize }
  return n as isize
 }
+export function nqon_load_tree(path: string,buffer: []u8,json: []u8,tokens: []usize,json_size: *usize): isize {
+ let n: isize=nqon_read_file(path,buffer)
+ if n<0 as isize { return n }
+ return nqon_parse_tree(slice(buffer,n as usize),json,tokens,json_size)
+}

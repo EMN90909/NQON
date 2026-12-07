@@ -36,20 +36,36 @@ Import src/nqon.noqeri. Validate documents with nqon_validate, convert with nqon
 - [Native file API](docs/FILES.md): bounded file read, validation before writing, JSON loading.
 - [ABNF grammar](grammar/nqon.abnf), [implementer's guide](docs/IMPLEMENTERS.md) and [JSON comparison](docs/JSON-COMPARISON.md).
 
-## Build and test
+## Language bindings & `.nqon` imports
+
+- **Noqeri**: [src/nqon.noqeri](src/nqon.noqeri), [src/tree.noqeri](src/tree.noqeri), [src/file.noqeri](src/file.noqeri), [project.nqon](project.nqon)
+- **JavaScript / TypeScript**: [bindings/js/](bindings/js/) (`@noqeri/nqon`) with ESM (`--import ./bindings/js/register.mjs`) and CJS (`require('./bindings/js/register.cjs')`) `.nqon` import support
+- **Python**: [bindings/python/nqon.py](bindings/python/nqon.py) (`loads`, `load`, `dumps`, `dump`, `install_import_hook`)
+- **C11**: [bindings/c/nqon.h](bindings/c/nqon.h) and [bindings/c/nqon.c](bindings/c/nqon.c) (zero-copy tape parser)
+- **CLI**: [bin/nqon.mjs](bin/nqon.mjs) (`check`, `validate`, `to-json`, `from-json`, `format`, `get`)
+
+## Build, test, and benchmark
 
 Build the Noqeri compiler from https://github.com/EMN90909/Noqeri (CI pins a known revision).
 
 ```sh
-for suite in parser serialization examples access file corpus; do
+for suite in parser serialization examples access corpus parity; do
   noqeri check "tests/$suite.noqeri"
   noqeri run "tests/$suite.noqeri" -O0
   noqeri emit-c "tests/$suite.noqeri" "$suite.c" -O3
   cc -std=c11 -O2 "$suite.c" -lm -o "$suite-test"
   "./$suite-test"
 done
+noqeri check tests/file.noqeri && noqeri run tests/file.noqeri -O0
 ```
 
-Each suite prints 0 on success. Generated C is a build artifact only. CI tests interpreted execution and native compilation at O0 and O3. The development version has not been published as a stable release.
+Run the C11 NQON vs JSON memory-bandwidth benchmark:
+
+```sh
+cc -std=c11 -O3 -march=native bindings/c/nqon.c benchmarks/bench_nqon_vs_json.c -o bench_nqon
+./bench_nqon
+```
+
+Each Noqeri test suite prints `0` on success. Generated C is a build artifact only. CI tests interpreted execution, native compilation at O0 and O3, JS/Python/C11 bindings, and the CLI.
 
 Apache License 2.0; see [LICENSE](LICENSE). Native Unicode, lexical and JSON conversion routines adapted from [NQONL](https://github.com/EMN90909/NQONL), also Apache-2.0.
