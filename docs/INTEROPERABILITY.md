@@ -10,16 +10,15 @@ NQON and JSON use the same six value kinds, with explicit Unicode and number res
 | {"items":[1,2,3]} | items=[1 2 3] |
 | {"server":{"port":8080}} | server { port=8080 } |
 
-## Shipped Language Bindings & `.nqon` Import Support
+## Shipped Language Bindings (`bindings/`)
 
-This repository ships bindings so `.nqon` works anywhere `.json` is used:
+This repository ships bindings across 36 languages/targets so `.nqon` works everywhere `.json` is used:
 
-- **Noqeri**: [src/nqon.noqeri](src/nqon.noqeri), [src/tree.noqeri](src/tree.noqeri), [src/file.noqeri](src/file.noqeri), [project.nqon](project.nqon).
-- **JavaScript / TypeScript / Node.js**: [bindings/js/](bindings/js/) (`@noqeri/nqon`) with `parse`, `stringify`, `toJson`, `fromJson`, `validate`, `format`, plus native `.nqon` ESM (`--import @noqeri/nqon/register`) and CommonJS (`require('@noqeri/nqon/register.cjs')`) import hooks.
-- **Python**: [bindings/python/nqon.py](bindings/python/nqon.py) with `json`-compatible `loads`, `load`, `dumps`, `dump`, `to_json`, `from_json`, `validate`, `format`, and `install_import_hook()`.
-- **C11**: [bindings/c/nqon.h](bindings/c/nqon.h) and [bindings/c/nqon.c](bindings/c/nqon.c) for zero-copy token-tape parsing (`nqon_c_parse`) and zero-allocation validation (`nqon_c_validate`).
-- **CLI**: [bin/nqon.mjs](bin/nqon.mjs) (`check`, `validate`, `to-json`, `from-json`, `format`, `get <file> <path>`).
+- **Core & Systems**: C ([bindings/c/](bindings/c/)), C++ ([bindings/cpp/](bindings/cpp/)), Rust ([bindings/rust/](bindings/rust/)), Go ([bindings/go/](bindings/go/)), Zig ([bindings/zig/](bindings/zig/)), Objective-C ([bindings/objc/](bindings/objc/)), Fortran ([bindings/fortran/](bindings/fortran/)), COBOL ([bindings/cobol/](bindings/cobol/)), WebAssembly ([bindings/wasm/](bindings/wasm/)), AssemblyScript ([bindings/assemblyscript/](bindings/assemblyscript/))
+- **JVM & .NET**: Java ([bindings/java/](bindings/java/)), Kotlin ([bindings/kotlin/](bindings/kotlin/)), Scala ([bindings/scala/](bindings/scala/)), Groovy ([bindings/groovy/](bindings/groovy/)), Clojure ([bindings/clojure/](bindings/clojure/)), C# ([bindings/csharp/](bindings/csharp/)), F# ([bindings/fsharp/](bindings/fsharp/)), Visual Basic .NET ([bindings/vbnet/](bindings/vbnet/))
+- **Web, Scripting & Mobile**: JavaScript ESM/CJS `.nqon` loaders ([bindings/js/](bindings/js/)), TypeScript ([bindings/typescript/](bindings/typescript/)), Python ([bindings/python/](bindings/python/)), PHP ([bindings/php/](bindings/php/)), Ruby ([bindings/ruby/](bindings/ruby/)), Dart ([bindings/dart/](bindings/dart/)), Swift ([bindings/swift/](bindings/swift/)), Lua ([bindings/lua/](bindings/lua/)), Perl ([bindings/perl/](bindings/perl/)), Bash ([bindings/bash/](bindings/bash/)), PowerShell ([bindings/powershell/](bindings/powershell/))
+- **Functional, Scientific & Smart Contracts**: Haskell ([bindings/haskell/](bindings/haskell/)), OCaml ([bindings/ocaml/](bindings/ocaml/)), Erlang ([bindings/erlang/](bindings/erlang/)), Elixir ([bindings/elixir/](bindings/elixir/)), R ([bindings/r/](bindings/r/)), Julia ([bindings/julia/](bindings/julia/)), Solidity ([bindings/solidity/](bindings/solidity/))
+- **Noqeri Native**: [src/nqon.noqeri](src/nqon.noqeri), [src/tree.noqeri](src/tree.noqeri), [src/file.noqeri](src/file.noqeri), [project.nqon](project.nqon)
+- **CLI**: [bin/nqon.mjs](bin/nqon.mjs)
 
-Keep strings quoted if they resemble reserved values or numbers, contain spaces, contain comment markers or are empty. Objects may be nested; arrays are ordered. A JSON root scalar or array uses the single-value API, not the object-document API.
-
-NQON is not a subset of JSON and JSON is not generally valid NQON. Convert explicitly. NQONL is intended for record streams; NQSV is intended for tabular data.
+Run `bash bindings/test_all.sh` to execute the cross-language test suite.

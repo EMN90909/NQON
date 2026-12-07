@@ -1,0 +1,7 @@
+local nqon = require('bindings.lua.nqon')
+local f = assert(io.open('examples/project-latest.nqon', 'r'))
+local text = f:read('*a'); f:close()
+local doc = nqon.parse(text)
+assert(doc.name == 'demo' and doc.version == '>' and doc.private == true)
+assert(doc.packages.forge == '>' and doc.platforms[2] == 'windows')
+print('LUA_BINDINGS_OK')

@@ -1,6 +1,21 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "nqon.h"
+#if defined(__wasm__) && !defined(__wasi__)
+static int nq_memcmp(const void *a, const void *b, size_t n) {
+    const unsigned char *p = (const unsigned char *)a, *q = (const unsigned char *)b;
+    for (size_t i = 0; i < n; i++) if (p[i] != q[i]) return p[i] - q[i];
+    return 0;
+}
+static const void *nq_memchr(const void *s, int c, size_t n) {
+    const unsigned char *p = (const unsigned char *)s;
+    for (size_t i = 0; i < n; i++) if (p[i] == (unsigned char)c) return p + i;
+    return NULL;
+}
+#define memcmp nq_memcmp
+#define memchr nq_memchr
+#else
 #include <string.h>
+#endif
 
 #define NQON_MAX_DEPTH 64
 
